@@ -1,0 +1,95 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RECEIVER CENTRAL</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#080b12;color:white;font-family:Arial,sans-serif}
+header{padding:20px 17px;background:#101725;position:sticky;top:0;z-index:5}
+h1{margin:0;color:#65e6a5;font-size:25px;letter-spacing:1px}
+header p{margin:5px 0 0;color:#aab4c4;font-size:12px}
+nav{display:flex;gap:8px;overflow:auto;padding:12px;background:#101725}
+nav button,.action{border:0;border-radius:20px;padding:11px 16px;background:#253044;color:white;font-weight:bold}
+nav button.active{background:#65e6a5;color:#07110c}
+main{padding:14px;max-width:650px;margin:auto}
+.card{background:#141d2b;border:1px solid #263449;border-radius:18px;margin-bottom:16px;overflow:hidden}
+.art{height:190px;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#183d35,#17243e);font-size:65px}
+.content{padding:17px}
+.tag{color:#65e6a5;font-size:11px;font-weight:bold;letter-spacing:1px}
+h2{margin:8px 0;font-size:23px}
+p{color:#c1cada;line-height:1.5}
+.action{margin:5px 5px 5px 0;cursor:pointer}
+.action:active{transform:scale(.97)}
+.saved{background:#65e6a5;color:#07110c}
+.small{font-size:12px;color:#93a0b3}
+#search{width:100%;padding:14px;border-radius:12px;border:1px solid #35445b;background:#101725;color:white;margin-bottom:15px}
+footer{text-align:center;padding:20px;color:#758398;font-size:12px}
+</style>
+</head>
+<body>
+<header>
+<h1>🏈 RECEIVER CENTRAL</h1>
+<p>THE HOME OF WIDE RECEIVERS</p>
+</header>
+<nav>
+<button class="active" onclick="show('feed',this)">For You</button>
+<button onclick="show('players',this)">Players</button>
+<button onclick="show('training',this)">Training</button>
+<button onclick="show('film',this)">Film IQ</button>
+<button onclick="show('saved',this)">Saved</button>
+</nav>
+<main>
+<div id="app"></div>
+</main>
+<footer>RECEIVER CENTRAL • BUILT FOR THE NEXT GENERATION</footer>
+<script>
+const posts=[
+{type:"feed",tag:"RECEIVER SPOTLIGHT",name:"Justin Jefferson",emoji:"🏃",title:"Creating separation",desc:"Watch how a receiver uses tempo, footwork and a sudden change of speed to create space.",tip:"Training focus: practice controlled releases and sharp route breaks."},
+{type:"feed",tag:"RECEIVER SPOTLIGHT",name:"Ja'Marr Chase",emoji:"⚡",title:"Yards after the catch",desc:"Great receivers stay balanced after the catch and look for open space.",tip:"Training focus: secure the ball, turn upfield and accelerate."},
+{type:"feed",tag:"RECEIVER SPOTLIGHT",name:"Tyreek Hill",emoji:"🚀",title:"Speed and acceleration",desc:"Acceleration is about building speed efficiently while staying balanced.",tip:"Training focus: short, controlled acceleration runs with full recovery."},
+{type:"feed",tag:"RECEIVER SPOTLIGHT",name:"CeeDee Lamb",emoji:"🙌",title:"Strong hands",desc:"Reliable catching starts with tracking the ball and securing it through the catch.",tip:"Training focus: practice catching from different angles."},
+{type:"training",tag:"WR TRAINING",name:"Route running",emoji:"🎯",title:"The 3-cone route drill",desc:"Set up three markers. Run a short route with a clean plant and controlled change of direction.",tip:"Focus on balance, foot placement and clean cuts. Warm up first."},
+{type:"training",tag:"WR TRAINING",name:"Hands workout",emoji:"🏈",title:"Wall catches",desc:"Stand a safe distance from a wall and throw the football gently. Catch the rebound with your hands.",tip:"Try 3 sets of 10 comfortable catches. Keep your space clear."},
+{type:"training",tag:"WR TRAINING",name:"Footwork",emoji:"👟",title:"Release footwork",desc:"Practice a balanced stance, a quick first step and a controlled change of direction.",tip:"Start slowly and focus on clean technique."},
+{type:"film",tag:"FILM IQ",name:"Read the defender",emoji:"🎥",title:"Recognizing leverage",desc:"Inside leverage means the defender is positioned toward the middle. Outside leverage means they shade toward the sideline.",tip:"Ask yourself: where is the open space, and how can the route attack it?"},
+{type:"film",tag:"FILM IQ",name:"Route depth",emoji:"📐",title:"Understanding route depth",desc:"A route needs consistent depth and timing so the quarterback knows where the receiver will be.",tip:"Learn the route landmark before focusing on speed."}
+];
+const players=["Justin Jefferson","Ja'Marr Chase","Tyreek Hill","CeeDee Lamb","Amon-Ra St. Brown","A.J. Brown","Puka Nacua","Davante Adams"];
+let current="feed",saved=JSON.parse(localStorage.getItem("rcsaved")||"[]");
+function card(p,i){
+let key=p.name+"-"+p.title;
+return `<article class="card"><div class="art">${p.emoji}</div><div class="content"><div class="tag">${p.tag}</div><h2>${p.name}</h2><h3>${p.title}</h3><p>${p.desc}</p><p><b>COACHING NOTE:</b> ${p.tip}</p><button class="action ${saved.includes(key)?'saved':''}" onclick="toggleSave('${key.replace(/'/g,"")}')">${saved.includes(key)?"★ Saved":"☆ Save"}</button><div class="small">RECEIVER CENTRAL • WR DEVELOPMENT</div></div></article>`;
+}
+function render(){
+let app=document.getElementById("app");
+if(current==="players"){
+app.innerHTML='<input id="search" placeholder="Search receivers..." oninput="filterPlayers(this.value)"><div id="playerlist"></div>';filterPlayers("");
+return;
+}
+let list=current==="saved"?posts.filter(p=>saved.includes(p.name+"-"+p.title)):posts.filter(p=>p.type===current);
+if(current==="feed")list=posts.filter(p=>p.type==="feed");
+app.innerHTML=list.length?list.map(card).join(""):"<p>No saved posts yet. Save a post to see it here!</p>";
+}
+function filterPlayers(q){
+let list=players.filter(p=>p.toLowerCase().includes(q.toLowerCase()));
+document.getElementById("playerlist").innerHTML=list.map(p=>`<article class="card"><div class="content"><div class="tag">NFL WIDE RECEIVER</div><h2>🏈 ${p}</h2><p>Explore receiver skills, route running and training ideas.</p></div></article>`).join("");
+}
+function show(page,btn){
+current=page;
+document.querySelectorAll("nav button").forEach(b=>b.classList.remove("active"));
+btn.classList.add("active");
+render();
+window.scrollTo(0,0);
+}
+function toggleSave(key){
+if(saved.includes(key))saved=saved.filter(x=>x!==key);else saved.push(key);
+localStorage.setItem("rcsaved",JSON.stringify(saved));
+render();
+}
+render();
+</script>
+</body>
+</html>
